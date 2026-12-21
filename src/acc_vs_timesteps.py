@@ -1,8 +1,8 @@
 from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier
 from sklearn.pipeline import make_pipeline
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -46,6 +46,7 @@ def main():
     trials = [1, 2, 5, 10, 25, 50]
     randFortrials = []
     logRegtrials = []
+    mlpTrials = []
 
     for trial in trials:
         X, y = features(df, trial)
@@ -60,21 +61,38 @@ def main():
         logReg = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
         logRegtrials.append(evaluate(logReg, X, y))
 
+        # Simple neural network
+        mlp = make_pipeline(
+                StandardScaler(),
+                MLPClassifier(hidden_layer_sizes=(16, 8), alpha=1e-2, max_iter=2000, random_state=77)
+                )
+        mlpTrials.append(evaluate(mlp, X, y))
+
+    table = pd.DataFrame({
+        "Timesteps": trials,
+        "Random forest": [f"{m:.3f} ± {s:.3f}" for m, s in randFortrials],
+        "Logistic regression": [f"{m:.3f} ± {s:.3f}" for m, s in logRegtrials],
+        "Neural network": [f"{m:.3f} ± {s:.3f}" for m, s in mlpTrials],
+    })
+    print(table.to_string(index=False))
+    
     rf_mean = [m for m, s in randFortrials]
     rf_std = [s for m, s in randFortrials]
     lr_mean = [m for m, s in logRegtrials]
     lr_std = [s for m, s in logRegtrials]
+    mlp_mean = [m for m, s in mlpTrials]
+    mlp_std = [s for m, s in mlpTrials]
+    
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    plt.errorbar(trials, rf_mean, yerr=rf_std, marker="o", capsize=3, label="Random forest")
+    plt.errorbar(trials, lr_mean, yerr=lr_std, marker="o", capsize=3, label="Logistic regression")
+    plt.errorbar(trials, mlp_mean, yerr=mlp_std, marker="o", capsize=3, label="Neural network")
+    plt.axhline(0.25, linestyle="--", color="gray", label="Random (0.25)")
 
-    ax1.errorbar(trials, rf_mean, yerr=rf_std, marker="o")
-    ax1.set_title("Random forest")
-    ax1.set_xlabel("Timesteps per student")
-    ax1.set_ylabel("Accuracy")
-
-    ax2.errorbar(trials, lr_mean, yerr=lr_std, marker="o", color="orange")
-    ax2.set_title("Logistic regression")
-    ax2.set_xlabel("Timesteps per student")
+    plt.xlabel("Timesteps per student")
+    plt.ylabel("Accuracy")
+    plt.ylim(0, 1.05)
+    plt.legend()
 
     plt.savefig(r"results/figures/accuracy_vs_timesteps.png")
     plt.show()

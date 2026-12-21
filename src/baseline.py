@@ -1,6 +1,7 @@
 from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 import pandas as pd
@@ -51,6 +52,15 @@ def main():
     logReg = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
     mean, std = evaluate(logReg, X, y)
     print("Logistic regression baseline:")
+    print(f"Accuracy: {mean} (std: {std})")
+
+    # Simple neural network
+    mlp = make_pipeline(
+            StandardScaler(),
+            MLPClassifier(hidden_layer_sizes=(16, 8), alpha=1e-2, max_iter=2000, random_state=77)
+            )
+    mean, std = evaluate(mlp, X, y)
+    print("Neural network baseline:")
     print(f"Accuracy: {mean} (std: {std})")
 
 if __name__ == "__main__":

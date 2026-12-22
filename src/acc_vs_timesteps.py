@@ -75,7 +75,7 @@ def main():
         "Neural network": [f"{m:.3f} ± {s:.3f}" for m, s in mlpTrials],
     })
     print(table.to_string(index=False))
-    
+
     rf_mean = [m for m, s in randFortrials]
     rf_std = [s for m, s in randFortrials]
     lr_mean = [m for m, s in logRegtrials]
@@ -89,7 +89,7 @@ def main():
     plt.errorbar(trials, mlp_mean, yerr=mlp_std, marker="o", capsize=3, label="Neural network")
     plt.axhline(0.25, linestyle="--", color="gray", label="Random (0.25)")
 
-    plt.xlabel("Timesteps per student")
+    plt.xlabel("# of readings")
     plt.ylabel("Accuracy")
     plt.ylim(0, 1.05)
     plt.legend()

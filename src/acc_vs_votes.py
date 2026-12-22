@@ -93,7 +93,7 @@ def main():
         plt.errorbar(votes, means, yerr=stds, marker="o", capsize=3, label=name)
 
     plt.axhline(0.25, linestyle="--", color="gray", label="Random (0.25)")
-    plt.xlabel("Number of timesteps used per student")
+    plt.xlabel("Number of readings voted over (N)")
     plt.ylabel("Accuracy")
     plt.ylim(0, 1.05)
     plt.legend()

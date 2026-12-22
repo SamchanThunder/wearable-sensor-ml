@@ -81,7 +81,7 @@ def main():
     plt.errorbar(trials, shuf_mean, yerr=shuf_std, marker="s", capsize=3, linestyle="--", label="Shuffled order")
     plt.axhline(0.25, linestyle="--", color="gray", label="Random (0.25)")
 
-    plt.xlabel("Timesteps per student")
+    plt.xlabel("# of readings")
     plt.ylabel("Accuracy")
     plt.ylim(0, 1.05)
     plt.legend()

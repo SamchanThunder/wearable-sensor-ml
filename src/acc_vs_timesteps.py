@@ -89,7 +89,7 @@ def main():
     plt.errorbar(trials, mlp_mean, yerr=mlp_std, marker="o", capsize=3, label="Neural network")
     plt.axhline(0.25, linestyle="--", color="gray", label="Random (0.25)")
 
-    plt.xlabel("# of readings")
+    plt.xlabel("Num of readings (N)")
     plt.ylabel("Accuracy")
     plt.ylim(0, 1.05)
     plt.legend()

@@ -4,6 +4,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -50,22 +51,24 @@ def main():
 
     for trial in trials:
         X, y = features(df, trial)
-        X = X.fillna(0) # for timestep = 1, std is na
+        std_cols = [c for c in X.columns if c.endswith("_std")]
+        X[std_cols] = X[std_cols].fillna(0) # for timestep = 1, std is na
         print(f"Shape of X: {X.shape}, Empty cells: {X.isna().sum().sum()}")
 
-        # Random forest baseline 100 trees:
-        randFor = RandomForestClassifier(n_estimators=100, random_state=77)
+        # Random forest baseline 100 trees
+        randFor = make_pipeline(SimpleImputer(strategy="median"), RandomForestClassifier(n_estimators=100, random_state=77))
         randFortrials.append(evaluate(randFor, X, y))
 
         # Logistic regression with 2000 max iterations
-        logReg = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))
+        logReg = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=2000))
         logRegtrials.append(evaluate(logReg, X, y))
 
         # Simple neural network
         mlp = make_pipeline(
-                StandardScaler(),
-                MLPClassifier(hidden_layer_sizes=(16, 8), alpha=1e-2, max_iter=2000, random_state=77)
-                )
+            SimpleImputer(strategy="median"),
+            StandardScaler(),
+            MLPClassifier(hidden_layer_sizes=(16, 8), alpha=1e-2, max_iter=2000, random_state=77)
+            )
         mlpTrials.append(evaluate(mlp, X, y))
 
     table = pd.DataFrame({

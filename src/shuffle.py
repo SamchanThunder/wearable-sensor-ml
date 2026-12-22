@@ -20,13 +20,23 @@ def features(df, timesteps):
 
     df = df.groupby("Student_ID").head(timesteps)
 
-    X = df.groupby("Student_ID")[feats].agg(["mean", "std", "min", "max", "median"])
+    # X = df.groupby("Student_ID")[feats].agg(["mean", "std", "min", "max", "median"])
 
-    col_names = []
-    for col in X.columns:
+    # col_names = []
+    # for col in X.columns:
+    #     f, stat = col
+    #     col_names.append(f + "_" + stat)
+    # X.columns = col_names
+
+    diffs = df.groupby("Student_ID")[feats].diff()
+    D = diffs.groupby(df["Student_ID"]).agg(["mean", "std"])
+    diff_names = []
+    for col in D.columns:
         f, stat = col
-        col_names.append(f + "_" + stat)
-    X.columns = col_names
+        diff_names.append(f + "_diff_" + stat)
+    D.columns = diff_names
+
+    X = D
 
     y = df.groupby("Student_ID")["Mental_Health_Label"].first()
 
@@ -42,7 +52,7 @@ def main():
     df = load_data(r"data\Student_Mental_Health_Wearable.csv")
     df = df.sort_values(["Student_ID", "Timestamp"]).reset_index(drop=True)
 
-    trials = [1, 2, 5, 10, 25, 50]
+    trials = [2, 5, 10, 25, 50]
     orderedTrials = []
     shuffledTrials = []
 
@@ -57,7 +67,8 @@ def main():
         shuffleMeans = []
         shuffleStds = []
         for seed in range(5):
-            shuffled = df.groupby("Student_ID").sample(frac=1, random_state=seed)
+            first = df.groupby("Student_ID").head(trial)
+            shuffled = first.groupby("Student_ID").sample(frac=1, random_state=seed)
             X, y = features(shuffled, trial)
             X = X.fillna(0)
             mean, std = evaluate(logReg, X, y)
